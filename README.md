@@ -13,12 +13,15 @@ Antigravity IDE 및 Review-driven development 흐름에 맞춰 **노트 목록**
 ## 2. 공식·운영 필수 기능
 
 - **노트 목록 (`NoteList`)**: 전체 노트 항목 렌더링, 수량 배지 표시, 선택 항목 하이라이트
-- **빈 상태 화면 (Empty State)**: 등록된 노트가 없을 때 사용자 안내 메시지 및 아이콘 노출
-- **노트 작성 (`NoteForm`)**: 제목 및 본문 입력, 저장 시 리스트 최상단 추가 및 자동 선택
+- **노트 검색 & 정렬 (`NoteList`)**: 제목/본문 키워드 실시간 검색 필터, 3종 정렬(최신순, 오래된순, 제목순) 지원
+- **빈 상태 화면 (Empty State)**: 등록된 노트가 없거나 검색 결과가 없을 때 사용자 안내 메시지 및 아이콘 노출
+- **노트 작성 (`NoteForm`)**: 제목 및 본문 입력, 실시간 `✏️ 작성 / 👁️ 미리보기` 탭 전환 제공
+- **마크다운 서식 지원**: 제목(`#`), 강조(`**`), 인라인 코드(`` ` ``), 인용구(`>`), 리스트(`-`) 마크다운 HTML 렌더링
 - **빈 제목·공백 제목 저장 차단**: `trim()` 검증을 통해 공백 제목 입력 시 저장 차단 및 경고 문구(`⚠️ 노트 제목을 입력해 주세요.`) 표출
-- **노트 선택과 내용 확인 (`NoteDetail`)**: 선택된 노트의 상세 정보(제목, 본문, 생성일, 수정일) 렌더링
+- **노트 선택과 내용 확인 (`NoteDetail`)**: 선택된 노트의 상세 정보 및 마크다운 렌더링 본문 표출
 - **노트 수정 (`NoteDetail` 수정 모드)**: 수정 폼 전환, 공백 제목 저장 차단 유효성 검사, `updateNote` 디스패치 및 실시간 반영
-- **노트 삭제 및 선택 상태 정리**: 노트 삭제 시 `deleteNote` 디스패치 및 `selectedNoteId` 자동 초기화(`null`)를 통한 빈 작성 폼 상태 자동 전환
+- **노트 삭제 및 선택 상태 정리**: 노트 삭제 시 `deleteNote` 디스패치 및 인라인 확인 UI, `selectedNoteId` 자동 초기화(`null`)를 통한 빈 작성 폼 상태 자동 전환
+- **LocalStorage 데이터 영속성**: 노트 생성/수정/삭제 시 `localStorage` 자동 보존 및 새로고침(F5) 데이터 유지
 
 ---
 
@@ -62,9 +65,12 @@ src/
 │   └── notes/
 │       ├── types.ts        # Note, CreateNotePayload, UpdateNotePayload 인터페이스
 │       ├── notesSlice.ts   # Redux Slice (addNote, selectNote, updateNote, deleteNote)
-│       ├── NoteList.tsx    # 노트 목록, 빈 상태, 수량 배지, 선택 액션 컴포넌트
-│       ├── NoteForm.tsx    # 노트 작성 폼 및 공백 저장 차단 컴포넌트
-│       └── NoteDetail.tsx  # 노트 상세 보기, 수정 폼, 삭제 및 선택 정리 컴포넌트
+│       ├── NoteList.tsx    # 노트 목록, 검색/정렬, 빈 상태, 수량 배지 컴포넌트
+│       ├── NoteForm.tsx    # 노트 작성 폼, 마크다운 미리보기 탭, 공백 저장 차단 컴포넌트
+│       └── NoteDetail.tsx  # 노트 상세 보기, 마크다운 렌더링, 인라인 삭제 컴포넌트
+├── utils/
+│   ├── localStorage.ts     # LocalStorage 안전 로딩/저장 유틸리티
+│   └── markdown.ts         # Vanilla TS 기반 마크다운 파서 유틸리티
 ├── App.tsx                 # 조건부 렌더링 기반 메인 앱 레이아웃
 ├── main.tsx                # StrictMode & Provider 연결 엔트리 포인트
 └── index.css               # 앱 전용 Vanilla CSS 스타일
@@ -80,8 +86,9 @@ src/
 
 ### 로컬 상태 (`useState`)
 - 작성/수정 중인 폼 입력값 (`title`, `content`)
+- 검색어 및 정렬 옵션 (`searchQuery`, `sortBy`)
+- 폼 탭 전환 상태 (`activeTab`: `edit` | `preview`)
 - 유효성 에러 문구 (`errorMessage`)
-- 수정 모드 활성화 여부 (`isEditing`)
 
 *전역 상태와 로컬 상태 간 노트 데이터 중복 저장을 배제하였습니다.*
 
@@ -98,13 +105,14 @@ src/
 
 ## 8. 변경 파일 기록
 
-- **[신규 생성]** `src/features/notes/NoteList.tsx`
-- **[신규 생성]** `src/features/notes/NoteForm.tsx`
-- **[신규 생성]** `src/features/notes/NoteDetail.tsx`
+- **[신규 생성]** `src/features/notes/NoteList.tsx` (검색 및 3종 정렬 제어 포함)
+- **[신규 생성]** `src/features/notes/NoteForm.tsx` (마크다운 미리보기 탭 포함)
+- **[신규 생성]** `src/features/notes/NoteDetail.tsx` (마크다운 HTML 렌더링 및 인라인 삭제 포함)
 - **[신규 생성]** `src/utils/localStorage.ts` (LocalStorage 연동 유틸리티)
+- **[신규 생성]** `src/utils/markdown.ts` (Vanilla TS 마크다운 파서 유틸리티)
 - **[수정]** `src/features/notes/notesSlice.ts` (LocalStorage 자동 읽기/저장 연동)
 - **[수정]** `src/App.tsx` (Starter 안내 카드 대신 NoteList, NoteForm, NoteDetail 조건부 통합)
-- **[수정]** `src/index.css` (노트 패널, 폼 입력, 버튼, 에러 메시지 반응형 스타일 추가)
+- **[수정]** `src/index.css` (검색, 정렬, 탭, 마크다운 요소 전용 반응형 스타일 추가)
 - **[수정]** `docs/plan.md` (마일스톤 진척도 `[x]` 및 실제 결과 기록)
 
 ---
@@ -116,10 +124,13 @@ src/
 | **TypeScript 검사** | `tsc -b` 타입 에러 없음 | 오류 0건 통과 | **성공** |
 | **빈 상태 (Empty State)** | 노트 0개 시 안내 표출 | `등록된 노트가 없습니다` 및 `0개` 표시 | **성공** |
 | **노트 작성** | 제목/내용 입력 시 추가 | 목록에 최상단 추가 및 자동 선택 | **성공** |
+| **마크다운 미리보기** | 작성 탭/미리보기 탭 변환 | `#`, `**`, `code` 등 서식 실시간 렌더링 | **성공** |
+| **노트 검색** | 키워드 입력 시 필터링 | 제목/본문 일치 항목만 실시간 렌더링 | **성공** |
+| **노트 정렬** | 드롭다운 선택 시 순서 변경 | `최신순`, `오래된순`, `제목순` 반영 | **성공** |
 | **빈 제목 저장 차단** | 공백 제목 시 저장 거부 | `⚠️ 노트 제목을 입력해 주세요.` 경고 표출 | **성공** |
-| **노트 상세 확인** | 선택 항목 정보 렌더링 | 제목, 작성일, 수정일, 본문 표출 | **성공** |
+| **노트 상세 확인** | 선택 항목 정보 렌더링 | 제목, 작성일, 수정일, 마크다운 본문 표출 | **성공** |
 | **노트 수정** | 수정 후 저장 시 업데이트 | 목록/상세 실시간 반영 및 '수정됨' 표기 | **성공** |
-| **노트 삭제** | 삭제 후 선택 정리 | 목록에서 제거되고 작성 폼으로 자동 전환 | **성공** |
+| **노트 삭제** | 인라인 삭제 및 선택 정리 | 목록에서 제거되고 작성 폼으로 자동 전환 | **성공** |
 | **LocalStorage 영속성** | 새로고침(F5) 시 데이터 유지 | 새로고침 후에도 노트 유지 및 삭제 동기화 | **성공** |
 | **Production Build** | `npm run build` 완료 | Vite 번들링 및 `dist/` 정상 생성 | **성공** |
 

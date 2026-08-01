@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useAppDispatch } from '../../app/hooks'
 import { updateNote, deleteNote } from './notesSlice'
 import type { Note } from './types'
+import { parseMarkdownToHtml } from '../../utils/markdown'
 
 interface NoteDetailProps {
   note: Note
@@ -112,14 +113,14 @@ export const NoteDetail: React.FC<NoteDetailProps> = ({ note }) => {
 
           <div className="form-group flex-grow">
             <label htmlFor="edit-note-content" className="form-label">
-              내용
+              내용 (마크다운 지원)
             </label>
             <textarea
               id="edit-note-content"
               className="form-textarea"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="노트 내용을 작성하세요"
+              placeholder="마크다운 문법(#, **, -, ```)을 사용하여 노트를 작성하세요..."
             />
           </div>
         </form>
@@ -176,7 +177,16 @@ export const NoteDetail: React.FC<NoteDetailProps> = ({ note }) => {
           </div>
 
           <div className="note-detail-content">
-            <p className="content-text">{note.content.trim() || '내용이 없습니다.'}</p>
+            {note.content.trim() ? (
+              <div
+                className="markdown-rendered-body"
+                dangerouslySetInnerHTML={{
+                  __html: parseMarkdownToHtml(note.content),
+                }}
+              />
+            ) : (
+              <p className="content-text">내용이 없습니다.</p>
+            )}
           </div>
         </div>
       )}

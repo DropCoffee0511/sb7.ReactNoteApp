@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import { useAppDispatch } from '../../app/hooks'
 import { addNote } from './notesSlice'
+import { parseMarkdownToHtml } from '../../utils/markdown'
 
 export const NoteForm: React.FC = () => {
   const dispatch = useAppDispatch()
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
+  const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit')
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -21,6 +23,7 @@ export const NoteForm: React.FC = () => {
     setTitle('')
     setContent('')
     setErrorMessage('')
+    setActiveTab('edit')
   }
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -60,16 +63,50 @@ export const NoteForm: React.FC = () => {
         </div>
 
         <div className="form-group flex-grow">
-          <label htmlFor="note-content-input" className="form-label">
-            내용
-          </label>
-          <textarea
-            id="note-content-input"
-            className="form-textarea"
-            placeholder="노트 내용을 상세히 적어보세요..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
+          <div className="form-label-with-tabs">
+            <label htmlFor="note-content-input" className="form-label">
+              내용 (마크다운 지원)
+            </label>
+            <div className="tab-buttons">
+              <button
+                type="button"
+                className={`tab-btn ${activeTab === 'edit' ? 'active' : ''}`}
+                onClick={() => setActiveTab('edit')}
+              >
+                ✏️ 작성
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${activeTab === 'preview' ? 'active' : ''}`}
+                onClick={() => setActiveTab('preview')}
+              >
+                👁️ 미리보기
+              </button>
+            </div>
+          </div>
+
+          {activeTab === 'edit' ? (
+            <textarea
+              id="note-content-input"
+              className="form-textarea"
+              placeholder="마크다운 문법(#, **, -, ```)을 사용하여 노트를 작성해 보세요..."
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+            />
+          ) : (
+            <div className="form-preview-container">
+              {content.trim() ? (
+                <div
+                  className="markdown-rendered-body"
+                  dangerouslySetInnerHTML={{
+                    __html: parseMarkdownToHtml(content),
+                  }}
+                />
+              ) : (
+                <p className="preview-placeholder">작성된 마크다운 내용이 없습니다.</p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="form-actions">

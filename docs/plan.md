@@ -52,15 +52,15 @@
 ## 마일스톤 4. 선택 기능 (Enhancements)
 
 - [x] LocalStorage 데이터 영속성 연동
-- [ ] 노트 검색 및 정렬
-- [ ] Markdown 미리보기
+- [x] 노트 검색 및 정렬 (최신순, 오래된순, 제목순)
+- [x] Markdown 미리보기 (작성 탭/미리보기 탭 및 상세 렌더링)
 - [ ] 자동 저장
 
-예상 변경 파일: `src/utils/localStorage.ts`, `src/features/notes/notesSlice.ts`
+예상 변경 파일: `src/utils/markdown.ts`, `src/features/notes/NoteList.tsx`, `src/features/notes/NoteForm.tsx`, `src/features/notes/NoteDetail.tsx`
 
-검증 방법: `npm run build` 및 브라우저 새로고침(F5) E2E 테스트
+검증 방법: `npm run build` 및 브라우저 E2E 테스트
 
-실제 결과: 로컬 스토리지 연동 완료, 새로고침 시 노트 유지 및 삭제 동기화 검증 완료
+실제 결과: 마크다운 렌더링/미리보기, 실시간 키워드 검색, 3종 정렬 기능 구현 및 검증 완료
 
 ## 계획과 달라진 점
 
@@ -70,6 +70,7 @@
 | 플레이스홀더 영역 | NoteForm 컴포넌트 추가 및 App 통합 | 요청된 '노트 작성' 기능 구현 | 승인 |
 | 상세 뷰 영역 | NoteDetail 컴포넌트 추가 및 App 통합 | 요청된 '노트 선택·수정·삭제' 기능 구현 | 승인 |
 | 메모리 Store 전용 | LocalStorage 유틸 및 Slice 자동 저장 통합 | 요청된 '로컬 스토리지 연동' 구현 | 승인 |
+| 일반 텍스트 전용 | Markdown 파서 유틸, 미리보기 탭, 검색/정렬 제어 추가 | 요청된 '마크다운 미리보기 및 검색/정렬' 구현 | 승인 |
 
 ## 다음 작업
 
