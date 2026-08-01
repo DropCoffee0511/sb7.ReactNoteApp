@@ -539,6 +539,38 @@ h2 {
   color: #b91c1c;
 }
 
+.delete-confirm-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.confirm-label-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.delete-confirm-btn {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.delete-confirm-btn:hover {
+  background: #b91c1c;
+}
+
 .save-btn {
   background: #2563eb;
   color: #ffffff;

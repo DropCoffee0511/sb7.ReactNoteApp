@@ -10,6 +10,7 @@ interface NoteDetailProps {
 export const NoteDetail: React.FC<NoteDetailProps> = ({ note }) => {
   const dispatch = useAppDispatch()
   const [isEditing, setIsEditing] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
   const [errorMessage, setErrorMessage] = useState('')
@@ -18,6 +19,7 @@ export const NoteDetail: React.FC<NoteDetailProps> = ({ note }) => {
     setTitle(note.title)
     setContent(note.content)
     setIsEditing(false)
+    setShowDeleteConfirm(false)
     setErrorMessage('')
   }, [note])
 
@@ -41,9 +43,8 @@ export const NoteDetail: React.FC<NoteDetailProps> = ({ note }) => {
   }
 
   const handleDelete = () => {
-    if (window.confirm('정말 이 노트를 삭제하시겠습니까?')) {
-      dispatch(deleteNote(note.id))
-    }
+    dispatch(deleteNote(note.id))
+    setShowDeleteConfirm(false)
   }
 
   const handleCancelEdit = () => {
@@ -135,20 +136,42 @@ export const NoteDetail: React.FC<NoteDetailProps> = ({ note }) => {
               </div>
             </div>
             <div className="action-buttons">
-              <button
-                type="button"
-                className="edit-btn"
-                onClick={() => setIsEditing(true)}
-              >
-                수정
-              </button>
-              <button
-                type="button"
-                className="delete-btn"
-                onClick={handleDelete}
-              >
-                삭제
-              </button>
+              {showDeleteConfirm ? (
+                <div className="delete-confirm-group">
+                  <span className="confirm-label-text">삭제할까요?</span>
+                  <button
+                    type="button"
+                    className="delete-confirm-btn"
+                    onClick={handleDelete}
+                  >
+                    삭제
+                  </button>
+                  <button
+                    type="button"
+                    className="cancel-btn"
+                    onClick={() => setShowDeleteConfirm(false)}
+                  >
+                    취소
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="edit-btn"
+                    onClick={() => setIsEditing(true)}
+                  >
+                    수정
+                  </button>
+                  <button
+                    type="button"
+                    className="delete-btn"
+                    onClick={() => setShowDeleteConfirm(true)}
+                  >
+                    삭제
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
