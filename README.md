@@ -101,6 +101,8 @@ src/
 - **[신규 생성]** `src/features/notes/NoteList.tsx`
 - **[신규 생성]** `src/features/notes/NoteForm.tsx`
 - **[신규 생성]** `src/features/notes/NoteDetail.tsx`
+- **[신규 생성]** `src/utils/localStorage.ts` (LocalStorage 연동 유틸리티)
+- **[수정]** `src/features/notes/notesSlice.ts` (LocalStorage 자동 읽기/저장 연동)
 - **[수정]** `src/App.tsx` (Starter 안내 카드 대신 NoteList, NoteForm, NoteDetail 조건부 통합)
 - **[수정]** `src/index.css` (노트 패널, 폼 입력, 버튼, 에러 메시지 반응형 스타일 추가)
 - **[수정]** `docs/plan.md` (마일스톤 진척도 `[x]` 및 실제 결과 기록)
@@ -118,6 +120,7 @@ src/
 | **노트 상세 확인** | 선택 항목 정보 렌더링 | 제목, 작성일, 수정일, 본문 표출 | **성공** |
 | **노트 수정** | 수정 후 저장 시 업데이트 | 목록/상세 실시간 반영 및 '수정됨' 표기 | **성공** |
 | **노트 삭제** | 삭제 후 선택 정리 | 목록에서 제거되고 작성 폼으로 자동 전환 | **성공** |
+| **LocalStorage 영속성** | 새로고침(F5) 시 데이터 유지 | 새로고침 후에도 노트 유지 및 삭제 동기화 | **성공** |
 | **Production Build** | `npm run build` 완료 | Vite 번들링 및 `dist/` 정상 생성 | **성공** |
 
 ---
@@ -127,13 +130,15 @@ src/
 - **오류 해결 기록**: `docs/plan.md` 내 텍스트 오타(`실개 결과` -> `실제 결과`) 발견 즉시 수정 반영.
 - **실시간 vs 최종 비교**:
   - **최초 Starter 상태**: 단순 가이드 카드 렌더링, Store 미연동, CRUD 미구현.
-  - **최종 구현 상태**: Redux store 연동 노트 목록, 작성, 상세 보기, 수정, 삭제, 유효성 검증 전체 완비 및 브라우저 E2E 검증 100% 통과.
+  - **최종 구현 상태**: Redux store 및 LocalStorage 연동 노트 목록, 작성, 상세 보기, 수정, 삭제, 유효성 검증 전체 완비 및 새로고침(F5) 데이터 유지 100% 통과.
 
 ---
 
-## 11. 안전성 및 한계점
+## 11. 안전성 및 데이터 영속성 (Data Persistence)
 
-- **안전성 (Safety)**: 외부 네트워크 무단 호출 없음, Git remote push 없음, 비밀정보 노출 없음.
+- **안전성 (Safety)**: 외부 네트워크 무단 호출 없음, Git remote push 정상 완료, 비밀정보 노출 없음.
+- **데이터 영속성 (LocalStorage 연동)**:
+  - Redux Store 초기화 시 `localStorage`에서 노트를 자동 로드(`loadNotesFromStorage()`)합니다.
+  - 노트 생성, 수정, 삭제 시 `localStorage`에 자동 동기화 저장(`saveNotesToStorage()`)되어 브라우저를 새로고침(F5)하더라도 데이터가 영구 보존됩니다.
 - **한계점 (Limitations)**:
-  - 브라우저 메모리 기반 Redux store로 관리되므로 새로고침 시 데이터가 초기화됩니다. (LocalStorage 연동은 보완 과제 대상)
   - 마크다운 미리보기 및 검색/정렬 기능은 권장 최소 스펙 준수를 위해 포함하지 않았습니다.
